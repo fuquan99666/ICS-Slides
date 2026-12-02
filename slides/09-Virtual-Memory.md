@@ -696,6 +696,14 @@ Recap
 
 ---
 
+# Code Example
+
+- 虽然物理内存通常是有限的，但是虚拟内存可以通过贷款的方式，比如`malloc`，来申请比物理内存更大的空间，只有当CPU实际使用时，才会触发缺页异常，分配物理内存。[Code](https://github.com/fuquan99666/ICS-Codes/blob/main/9/malloc.c)
+
+- 关于 `getrusage` 的使用，CSAPP 中提到它可以看当前进程的缺页以及其他一些资源使用情况 [Code](https://github.com/fuquan99666/ICS-Codes/blob/main/9/rusage.c)
+
+---
+
 # 酷睿 i7 的地址翻译要点
 
 Key Points of Intel Core i7 Address Translation
@@ -1117,6 +1125,14 @@ void *mmap(void *start, size_t length, int port, int flags, int fd, off_t offset
 </div>
 </div>
 
+---
+
+# Code Example 加载器
+
+- 有了 `mmap`, 我们就可以在用户态直接映射一个磁盘文件到虚拟内存中，那么能否用它实现一个最简单的 loader 呢？[Code](https://github.com/fuquan99666/ICS-Codes/tree/main/9/loader-flat)
+- 更近一步，如果我们不单单想要一个能够加载代码段的loader，而是一个能加载完整ELF文件的loader呢？
+  - 静态链接程序：和上面类似，除了我们需要加载更多的东西，请遵照ABI[文档](https://www.google.com/url?sa=t&source=web&rct=j&opi=89978449&url=https://refspecs.linuxbase.org/elf/x86_64-abi-0.99.pdf&ved=2ahUKEwjWw4ORv7SYAxV4EzQIHWv2AowQFnoECCAQAQ&usg=AOvVaw3kl7g93FB-EMDn4awTlI8S) -- [Code](https://github.com/fuquan99666/ICS-Codes/tree/main/9/loader-static)
+  - 动态链接程序：TBD
 
 ----
 
