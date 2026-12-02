@@ -750,6 +750,7 @@ Key Points of Intel Core i7 Address Translation
 2. 确立缓存：先使用 VPO（PPO）提取出 CI 和 CO，再使用 PPN 作为 Tag 去对比
 
 2 的前半段和 1 可以 **并行**，加快访存过程。
+> 能并行的前提是 VPO = PPO = CI + CO, 且 VPO 到 PPO 的传递是无延迟的，可以提前在 Cache 里用 CI 和 CO 进行解析。当然 CI + CO = PPO 这种精妙的数值就是人们为了并行故意设计的。
 
 <!-- 
 
@@ -1131,7 +1132,9 @@ void *mmap(void *start, size_t length, int port, int flags, int fd, off_t offset
 
 - 有了 `mmap`, 我们就可以在用户态直接映射一个磁盘文件到虚拟内存中，那么能否用它实现一个最简单的 loader 呢？[Code](https://github.com/fuquan99666/ICS-Codes/tree/main/9/loader-flat)
 - 更近一步，如果我们不单单想要一个能够加载代码段的loader，而是一个能加载完整ELF文件的loader呢？
-  - 静态链接程序：和上面类似，除了我们需要加载更多的东西，请遵照ABI[文档](https://www.google.com/url?sa=t&source=web&rct=j&opi=89978449&url=https://refspecs.linuxbase.org/elf/x86_64-abi-0.99.pdf&ved=2ahUKEwjWw4ORv7SYAxV4EzQIHWv2AowQFnoECCAQAQ&usg=AOvVaw3kl7g93FB-EMDn4awTlI8S) -- [Code](https://github.com/fuquan99666/ICS-Codes/tree/main/9/loader-static)
+  - 静态链接程序：和上面类似，除了我们需要加载更多的东西，请遵照ABI[文档](https://refspecs.linuxbase.org/elf/x86_64-abi-0.99.pdf) -- [Code](https://github.com/fuquan99666/ICS-Codes/tree/main/9/loader-static)
+  > 该 loader-static.c 来自 jyy 2023 年的os课程，当年似乎可以侥幸运行，现在不行了，还是老老实实去rtfsc xv6吧
+  > 直接 mmap fixed 确实太过暴力
   - 动态链接程序：TBD
 
 ----
