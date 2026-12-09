@@ -164,6 +164,7 @@ internet transfer
 - 帧的有效载荷是互联网络包
 - 互联网络包的有效载荷是数据
 
+> 这个图很重要～ 请结合书上原话食用
 
 </div>
 
@@ -300,6 +301,18 @@ Internet domain name
 
 </div>
 </div>
+
+---
+
+# 补充
+
+- 如何坑害你的舍友：
+    1. 修改它的 `/etc/hosts` 文件，把 `pku.edu.cn` 指向localhost
+    2. 发给TA一个exe(可以伪装成一个游戏)，然后本地启动一个服务器嘿嘿 [video](https://www.bilibili.com/video/BV1yD4y1b7fi/?spm_id_from=333.1387.favlist.content.click&vd_source=b45a763ce7d0330a81a09abec1234e6c)
+
+- `nslookup` 命令可以查询域名对应的 IP 地址
+- `tailscale` 可以让你自由的组建自己的网络，适合自己搭建服务器～
+- 用进程来实现一个小服务器 -- [Code](https://github.com/fuquan99666/CS61C-Assignment/tree/main/Lab/lab10)
 
 ---
 

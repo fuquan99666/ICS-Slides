@@ -1143,10 +1143,33 @@ void *mmap(void *start, size_t length, int port, int flags, int fd, off_t offset
 
 Dynamic Memory Allocation
 
+> 为什么要专门搞个堆，并写一套 `malloc` 呢？因为直接 `mmap` 是原始的，危险的。这一块大家自行阅读csapp，并结合lab实用。阅读重点：堆和动态内存分配器的实现，GC的概念以及C语言的保守实现。
+
 基本上就是堆的相关内容，大家做 malloclab 一定会狠狠体验到的。
 
-部分难点基本都在我的博客有所讲解：[malloclab](https://arthals.ink/blog/malloc-lab/)。
+部分难点基本都在A神的博客有所讲解：[malloclab](https://arthals.ink/blog/malloc-lab/)。
 
+---
+
+# 作业题
+
+- 编写程序， 打印出该进程所能访问的所有用户态虚拟页的页号 
+  - 第一种做法，直接 /proc/self/maps 读取，这是最简单的做法, 一些二进制工具，比如`pmap`, 底层也是这么做的，`strace pmap <pid> 2>&1 | vim -`，即可看到
+  - 某位同学的做法：直接遍历虚拟地址空间，访问每个页的第一个字节，触发缺页异常，然后利用非本地跳转～ 这个想法固然是好的，但是有几个问题：1. 太慢 2. PageNum 如何确定呢，现在编译器默认开启 -pie, 并且会有 ASLR，实际有效段的地址很高，并不是想象中的0x400000这种，所以当PageNum比较小，可能无输出。即使开了 -no-pie, 也可能会漏掉一些东西。不过，good idea ! [Code](https://github.com/fuquan99666/ICS-Codes/blob/main/9/loop.c)
+
+- 9.15, 请注意题目中提到图9-35的块格式，所以只有一个head。。。
+- 9.16，应该都是16，因为考虑到分配块在free之后需要容纳8字节的两个指针，所以。。。
+- 9.19 复习时过一下伙伴系统和 Mark & Sweep 即可
+
+---
+
+# GC 
+
+- 严重怀疑 Mark & Sweep 会考一个选择题
+- 书上给了两个核心伪函数 
+  - `mark()`：标记所有可达的对象
+  - `sweep()`：清除所有未标记的对象
+  - Vibe了一个简单的[C语言实现](https://github.com/fuquan99666/ICS-Codes/tree/main/9/GC), 堆部分一切从简，只有最基础的分配和单链表，以及单向回收，但手动添加root和遍历栈的思想还是很好的～
 
 ---
 layout: center
