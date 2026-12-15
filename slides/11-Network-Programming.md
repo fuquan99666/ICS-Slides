@@ -503,7 +503,7 @@ Socket interface
 - `bind` 代表绑定，它使得侦听端口固定了下来。在客户端不需要这个过程，每次连接随便分配一个可用端口即可。
 - `listen` 代表监听，它让套接字从主动套接字变为被动套接字。
 
-接下来，让大家看看我的 Surge。{.text-sky-5}
+接下来，让大家看看我的 Surge （没钱买😆）。Btw, 你是否尝试过将电脑热点作为代理中转来实现全部设备代理呢？{.text-sky-5} 
 
 </v-clicks>
 
@@ -547,6 +547,15 @@ void freeaddrinfo(struct addrinfo *res);
 
 ---
 
+# code/netp/hostinfo.c 与 nslookup 
+
+- 一个有趣的代码，[hostinfo.c](https://csapp.cs.cmu.edu/3e/ics3/code/netp/hostinfo.c)
+- 作用和 nslookup 类似，可以查询某个域名的实际ip （当然可能是多个）
+- 如果你运行 ./hostinfo xxx 得到的结果是 198.xxx.xxx.xxx , 那么你可能是开启的 clash 等代理软件的 tun + fake ip 模式。。。 切换回系统代理模式就可以得到正常的结果了。
+- 对于 nslookup 的结果，clab机器的server是 127.0.0.53，而有些人的是 100.100.100.100 ? Why ? /etc/resolv.conf 是 Linux/Unix 系统里的DNS解析器配置文件，它告诉系统应该使用哪个DNS服务器来解析域名。然后，当你的电脑上开着 tailscale 等代理软件时，它可能被覆盖（这一点可以看文件开头的注释）
+
+---
+
 # 套接字接口
 
 Socket interface
@@ -562,6 +571,8 @@ int socket(int domain, int type, int protocol);
 - `protocol`：协议，如 `0`
 
 使用 `getaddrinfo` 获取地址信息后，可以自动生成这些所需参数。
+
+> 结构体 addrinfo 的几个成员：ai_family, ai_socktype, ai_protocol 直接拿来用 ⬆️
 
 ---
 
@@ -606,6 +617,8 @@ int bind(int sockfd, const struct sockaddr *addr, socklen_t addrlen);
 - `addrlen`：套接字地址长度
 
 依旧是最好使用 `getaddrinfo` 获取地址信息后，可以自动生成这些所需参数。
+
+> 看一眼 addrinfo 几个成员就清楚了
 
 ---
 
