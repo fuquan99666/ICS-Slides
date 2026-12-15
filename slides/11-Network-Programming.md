@@ -722,6 +722,19 @@ int open_listenfd(char *port);
 </div>
 
 ---
+
+# Some interesting things 
+
+- echo 服务器 [code](https://github.com/fuquan99666/ICS-Codes/blob/main/11/Makefile)
+- 这个服务器会串行处理客户端请求，不断重复client的输入。当然，我们可以利用上次讲过的 `fork` 来实现并发处理客户端请求。只需对 echoserveri.c 做极小的改动即可实现～
+
+- 关于 EOF， 它究竟是什么东西？`/usr/include/stdio.h` 中有一个宏定义 `#define EOF (-1)`, 所以EOF并不是某个特殊的字符，就是一个返回值！即 `The value returned by fgetc and similar functions to indicate the end of the file. ` 
+- 当然，这仅仅是 C stdio 层面的定义，对于不同情景下，EOF 的含义可能不同。比如：对于磁盘文件，EOF 代表文件末尾；对于终端输入，EOF 代表用户输入了 `Ctrl+D`；对于套接字，EOF 代表对端关闭了连接。
+
+- [Tiny Web Server](https://github.com/fuquan99666/ICS-Codes/tree/main/11/Tiny), 你可以使用 `telnet` 工具来测试效果（静态资源和CGI），当然正如书上旁注所说，这份实现是不健全的，很多信号没有处理等等。。。
+
+
+---
 layout: center
 class: text-center
 ---
