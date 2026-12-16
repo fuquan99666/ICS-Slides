@@ -733,6 +733,20 @@ int open_listenfd(char *port);
 
 - [Tiny Web Server](https://github.com/fuquan99666/ICS-Codes/tree/main/11/Tiny), 你可以使用 `telnet` 工具来测试效果（静态资源和CGI），当然正如书上旁注所说，这份实现是不健全的，很多信号没有处理等等。。。
 
+--- 
+
+# Lab Test 考前速通
+
+- [25年真题](https://github.com/zhuozhiyongde/Introduction-to-Computer-System-2023Fall-PKU/blob/main/往年题/Lab测验/2025Lab测验-无答案.pdf) ⬅️ 由于 labtest 是 ai 时代的产物，所以仅仅只有从25年开始（
+- 考题分布：考察linux基本操作的 lab0 + 八个 lab 模块 
+  1. lab0
+      - linux 基本操作，有一说一，这东西你平时经常用肯定没问题，当然现在ai盛行，大家。。。一个良好的思路：面对一个问题，你可能需要某个功能，这个功能一定有人实现，如何实现，各种参数。
+      > 如果考题仅仅对最后一点，即考察各种参数的作用和含义，那给了。。。这个完全可以通过查阅 man page 来解决或者问 ai 
+      - [速通资料](https://nju-projectn.github.io/ics-pa-gitbook/ics2026/linux.html), 以及第一节课我列出的资料
+      - 不是让你完全搞懂，比如 [make](http://www.gnu.org/software/make/manual/make.pdf), 碳基小模型的注意力呃呃
+  1.  lab1~8
+      - 前几个 lab 会考察具体lab操作，比如某个phase的做法；后几个lab可能会掺杂一些基础知识？
+      - bomb怎么拆的，attack怎么攻击的，常见的补码操作，一些writeup中的tips，一些编程style。总之很杂🤣，以及lab8这次可能会考察lab内容了
 
 ---
 layout: center
