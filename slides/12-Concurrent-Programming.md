@@ -1650,6 +1650,7 @@ void writer() {
 # 第二类读者写者问题
 
 - 和第一类相反，即给予写者更强的优先级
+- [可能的实现](https://github.com/fuquan99666/ICS-Codes/blob/main/12/writer.c)
 
 ---
 
