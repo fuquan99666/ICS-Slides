@@ -595,6 +595,7 @@ int pthread_create(
 `pthread_join`：显式等待线程终止，回收资源
 
 <div class="text-xs">
+
 ```c
 int pthread_join(pthread_t tid, void **thread_return);
 ```
@@ -819,6 +820,15 @@ Concurrent based on threads - Summary
 
 ---
 
+# 协程 ：用户态的线程
+
+- 协程（coroutine）是一种轻量级的线程，它在用户态中实现，通常由程序员手动调度，而不是由操作系统内核调度 -> [wiki](https://en.wikipedia.org/wiki/Coroutine)
+- 由于线程是由内核管理的，我们无法直接控制其调度和切换，而协程的基本思想是差不多的，所以手动实现一个小协程库可以很好的帮助你理解线程的调度和切换机制。
+- [Lab](https://jyywiki.cn/OS/2024/labs/M2.md) | [参考实现](https://github.com/fuquan99666/NJU-OS/tree/main/libco) (可能有bug哈)
+- 在实现分时操作系统内核中具有奠基性意义的机制：“上下文切换”时，你甚至会用到前面学过的 `setjmp` 和 `longjmp` 函数来保存和恢复上下文。（当然你要是不嫌麻烦，也可以直接用汇编实现上下文切换）
+
+---
+
 # 共享变量
 
 Shared variable
@@ -880,14 +890,21 @@ Concurrent based on threads - Summary
 
 - 只对变量有效，对函数、类无效
 - 不保证操作的原子性，如 `i++` 不是原子操作，它实际上是编译为先读取 `i`，然后加 1，再写回 `i`
+- 比如下面这个例子，编译器可能会优化掉 `while` 循环中的条件检查，因为它认为 `i` 的值不会改变。然而，如果 `i` 是由另一个线程修改的，那么这个优化就会导致程序行为异常。
 
-如何理解：每次访问变量时都从内存中读取？
+```c
+int i = 0;
 
-回忆：**寄存器也是线程上下文的一部分。**{.text-sky-5}
+// volatile int i = 0; 
 
-- 对于 `i++`，**不是** 读取、加 1、写回 的时候都去内存中取，只有读取的时候会强制从内存中取、写回的时候会强制写回内存
-- 举例：循环体内 `i++`，`volatile` 作用于两次循环之间，强制要求取内存读取两次 `i`，而不是在第二次使用第一次 `load` 进来后的寄存器
+void foo(void) {
+    while (i == 0) {
+    }
+}
 
+```
+
+> 更多细节请自行编译观察其汇编结果~
 
 ---
 
@@ -1129,7 +1146,7 @@ int sbuf_remove(sbuf_t *sp)
 
 答案：
 
-1. 不需要（标答有误）
+1. 不需要（标答有误）环形缓冲区有序～
 2. 不需要
 3. 不需要
 
@@ -1345,7 +1362,7 @@ Class 3 Thread-unsafe functions
 - 做法：
     - `malloc` 分配堆上内存，使结果对线程唯一
     - 传递存放结果处指针，使结果完全独立可控
-    - <button @click="$nav.go(21)">💡</button>
+    - <button @click="$nav.go(21)">💡</button> ⬅️是不是似曾相识
 
 </div>
 
@@ -1630,121 +1647,9 @@ void writer() {
 
 ---
 
-# 并发习题
+# 第二类读者写者问题
 
-Concurrent Programming Exercises
-
-<div grid="~ cols-2 gap-8">
-<div text-sm>
-
-有三个线程 `PA` `PB` `PC` 协作工作以解决文件打印问题。
-
-- `PA` 线程从磁盘读取输入存缓冲区 `Buff1`，每执行一次读入一个记录；
-- `PB` 将缓冲区 `Buff1` 的内容复制到缓冲区 `Buff2`，每执行一次复制一个记录；
-- `PC` 将缓冲区 `Buff2` 中的内容打印出来，每执行一次打印一个记录。
-
-缓冲区 `Buff1` 可以放 4 个记录，缓冲区 `Buff2` 可以放 8 个记录。
-
-请设计若干信号量，给出每一个信号量的作用和初值，然后将信号量上对应的 PV 操作填写在代码中适当位置，可以留空。
-
-</div>
-
-<div>
-
-
-
-```c{*}{maxHeight: '400px',lines: true}
-PA() {
-    while(1) {
-        // ① 
-        // 从磁盘读入一个记录
-        // ② 
-        // 将记录放入 Buff1
-        // ③ 
-    }
-}
-
-PB() {
-    while(1) {
-        // ④ 
-        // 从 Buff1 中取出一个记录
-        // ⑤ 
-        // 将记录放入 Buff2
-        // ⑥ 
-    }
-}
-
-PC() {
-    while(1) {
-        // ⑦ 
-        // 从 Buff2 中取出一个记录
-        // ⑧ 
-        // 打印
-    }
-}
-```
-
-</div>
-</div>
-
-
----
-
-# 并发习题
-
-Concurrent Programming Exercises
-
-```c{*}{maxHeight: '400px',lines: true}
-/* 信号量 */
-sem_t empty1 /* 初值：4 */
-sem_t full1 /* 初值：0 */
-sem_t empty2 /* 初值：8 */
-sem_t full2 /* 初值：0 */
-sem_t mutex1 /* 初值：1 */
-sem_t mutex2 /* 初值：1 */
-
-PA() {
-    while(1) {
-        // NONE
-        // 从磁盘读入一个记录
-        P(&empty1); // empty1--
-        P(&mutex1);
-        // 将记录放入 Buff1，顺序无所谓，V 操作不阻塞
-        V(&full1); // full1++
-        V(&mutex1);
-    }
-}
-
-PB() {
-    while(1) {
-        P(&full1); // full1--
-        P(&mutex1);
-        // 从 Buff1 中取出一个记录
-      	// V 操作可以挪到最后，因为此时持有 mutex1 保证不会有 PA 来竞争
-        V(&mutex1);
-      	V(&empty1) // empty1++
-        // --- //
-        P(&empty2); // empty2--
-        P(&mutex2);
-        // 将记录放入 Buff2
-        // 这里顺序无所谓，V 操作不阻塞
-        V(&mutex2);
-        V(&full2); // full2++
-    }
-}
-
-PC() {
-    while(1) {
-        P(&full2); // full2--
-        P(&mutex2);
-        // 从 Buff2 中取出一个记录
-        // 顺序无所谓，V 操作不阻塞
-        V(&mutex2);
-        V(&empty2); // empty2++
-        // 打印
-    }
-}
-```
+- 和第一类相反，即给予写者更强的优先级
 
 ---
 
@@ -1757,6 +1662,18 @@ Recap of Semaphores
 3. 做题的时候主要考虑 `P` 操作的顺序要能够保证不会死锁
 4. 做题的时候可以显式将 `P` 翻译为对应变量 `--`，`V` 翻译为对应变量 `++`，观察语义，确定你的代码没有问题
 5. 单个线程里 `P` 操作数不要求等于 `V` 操作数，但一整个流程过下来要求 `P` 操作数等于 `V` 操作数
+
+---
+
+# 关于期末考试
+
+- 往年题都在 [A神仓库](https://github.com/zhuozhiyongde/Introduction-to-Computer-System-2023Fall-PKU/tree/main/往年题/期末), 自取
+- ymh助教整理的[自助答题网站](https://lwlaymh.github.io/ics-test/)
+- 较难大题一般会从一下几个模块出题：
+    - 生成者、消费者
+    - 读者、写者
+    - 虚拟内存，动态内存分配
+    - 信号及其处理函数，多进程多线程分析
 
 ---
 layout: center
